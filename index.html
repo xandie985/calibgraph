@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CalibGraph: find what a spec change affects</title>
+<meta name="description" content="An Atlassian app that finds the Confluence pages and Jira tasks a spec change affects, including the ones that never name the spec. Try the live demo.">
+<link rel="canonical" href="https://xandie985.github.io/calibgraph/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CalibGraph: find what a spec change affects">
+<meta property="og:description" content="The limit changed. Some pages still have the old one, and search can't find them. Try the live demo in your browser.">
+<meta property="og:url" content="https://xandie985.github.io/calibgraph/">
+<meta property="og:image" content="https://xandie985.github.io/calibgraph/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A spec now says 52 °C. A procedure two links away still says stop at 55 °C.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c8360f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the demo</a>
+
+<header class="hero band">
+  <nav aria-label="Main">
+    <a class="brand" href="#top" id="top">CalibGraph</a>
+    <div class="links">
+      <a href="#demo">Demo</a><a href="#app">The app</a><a href="#results">Results</a><a href="#engineering">Engineering</a><a href="#contact">Contact</a>
+    </div>
+  </nav>
+  <div class="open">
+    <div class="say">
+      <h1>The limit changed. This page still has the old one.</h1>
+      <p>When an engineering spec changes, someone has to track down the pages and tasks that depend on it. CalibGraph does that in Jira and Confluence, even for pages that never name the spec. It can also hold a release until someone has checked.</p>
+      <p>For quality, test and release engineers.</p>
+      <p class="do"><a class="btn solid" href="#demo">Try the demo</a><a class="btn" href="#video">Watch the video</a></p>
+    </div>
+    <div class="pic" role="img" aria-label="A spec was changed from 55 to 52 degrees. A bench test plan links to the spec. A pack assembly procedure links to the plan, and still says to stop the test at 55 degrees.">
+      <div class="sheet s1"><small>Spec BMS-402</small><b><s>55 °C</s> 52 °C</b></div>
+      <div class="sheet s2"><small>Bench test plan</small><span>names the spec</span></div>
+      <div class="sheet s3"><small>Pack assembly procedure, never names the spec</small><span>Stop the test when any cell reaches</span><b>55 °C</b></div>
+      <svg viewBox="0 0 560 440" preserveAspectRatio="none" aria-hidden="true"><path d="M300 92H128V148M118 138l10 12 10-12M96 226v52M86 268l10 12 10-12"/></svg>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="demo">
+  <h2>Try to find every page that needs checking</h2>
+  <p class="lead">Battery spec BMS-402 has just moved from 55 °C to 52 °C. Search for it first, then follow the links. Select any page to read it or change its text.</p>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="How to look for affected items">
+      <button type="button" id="mSearch" aria-pressed="true">Search for <span>“BMS-402”</span></button>
+      <button type="button" id="mTrace" aria-pressed="false">Follow the links</button>
+    </div>
+    <p id="tally" role="status"></p>
+    <button type="button" class="text" id="reset">Start again</button>
+  </div>
+  <div class="board" id="board">
+    <svg id="wires" aria-hidden="true"></svg>
+    <table class="rev"><caption>Changes to BMS-402</caption>
+      <tr><th>Rev B</th><td><s>55 °C</s></td></tr>
+      <tr><th>Rev C</th><td>52 °C</td></tr>
+    </table>
+  </div>
+  <div class="detail" id="detail">
+    <div><h3 id="dTitle"></h3><p id="dMeta"></p>
+      <label for="dText">Text on this page. You can edit it.</label>
+      <textarea id="dText" rows="4" spellcheck="false"></textarea>
+      <p class="quick" id="dQuick"></p></div>
+    <div aria-live="polite"><p class="chip" id="dStatus"></p><p id="dWhy"></p><p id="dPath"></p><p class="quick" id="dAct"></p></div>
+  </div>
+  <p class="fine">This is a made-up example with six items. The rules run in your browser and are the same files as in the submitted app. Nothing you type leaves this page.</p>
+  <noscript><p class="fine">The demo needs JavaScript. The video below shows the same example.</p></noscript>
+</section>
+
+<section class="band risk" id="risk">
+  <h2>When an update misses a document, it can end in a recall</h2>
+  <div class="cases">
+    <p><b>A service manual wasn’t updated</b> A medical device got new software, but its manual didn’t change with it. <a href="https://api.fda.gov/device/enforcement.json?search=recall_number:%22Z-0176-2019%22">FDA recall Z-0176-2019</a></p>
+    <p><b>Sales staff got an old brochure</b> The new revision had corrected an error about what the product is for. <a href="https://api.fda.gov/device/enforcement.json?search=recall_number:%22Z-1094-2015%22">FDA recall Z-1094-2015</a></p>
+    <p><b>Car suppliers have a deadline too</b> The industry’s quality standard, IATF 16949, says a changed customer specification should be reviewed within 10 working days. It also expects the affected documents to be updated.</p>
+  </div>
+  <p class="fine">These records show the problem. CalibGraph was not tested on them, and using it doesn’t make a company compliant.</p>
+  <h3>How people look for affected pages now</h3>
+  <dl class="now">
+    <div><dt>Ask around</dt><dd>Works while the person who remembers still works there.</dd></div>
+    <div><dt>Search for the spec number</dt><dd>Misses every page that doesn’t name it.</dd></div>
+    <div><dt>Check what links to the spec</dt><dd>Stops after one step. The page with the old limit may be two or three away.</dd></div>
+    <div><dt>CalibGraph</dt><dd>Follows links up to four steps, shows the path and the owner, and keeps each item open until it is checked.</dd></div>
+  </dl>
+</section>
+
+<section class="band tint" id="app">
+  <h2>What teams see in Jira and Confluence</h2>
+  <div class="shots">
+    <figure class="wide"><img src="img/trace.webp" width="2355" height="700" alt="CalibGraph in Jira showing the assembly procedure as indirectly affected, two links away, with its owner and the path from the spec.">
+      <figcaption><b>Each affected item, how it was reached, and who owns it.</b> The path shows why a page is on the list.</figcaption></figure>
+    <figure><img src="img/draft.webp" width="1090" height="742" loading="lazy" alt="An AI draft that changes 55 C to 52 C, with Update page and Cancel buttons.">
+      <figcaption><b>AI can draft the fix. A person approves it.</b> After the update, the page stays flagged until someone signs it off.</figcaption></figure>
+    <figure><img src="img/gate.webp" width="822" height="310" loading="lazy" alt="Jira message: We couldn't move your work item. CalibGraph Release Gate blocked it because it cites the old revision.">
+      <figcaption><b>Jira won't release work with an open check.</b> The message says what is still open and what to do about it.</figcaption></figure>
+  </div>
+  <div class="film" id="video">
+    <button type="button" id="play" aria-label="Play the CalibGraph demo video from YouTube"><img src="img/poster.webp" width="1280" height="720" loading="lazy" alt=""><span>Play the video, 2:28</span></button>
+    <div><h3>See the whole flow on a live site</h3>
+      <p>The video goes from a changed limit to a corrected page, with a blocked release and tasks for each owner on the way.</p>
+      <p>Playing it loads YouTube.</p>
+      <p class="do"><a class="btn dark" href="https://tinyurl.com/sxandie-calib-graph">Install the app</a></p>
+      <p class="fine">You need to be an administrator of an Atlassian site.</p></div>
+  </div>
+</section>
+
+<section class="band ink" id="results">
+  <h2>In a simulated test, it found all 12 affected items. Keyword search found 4.</h2>
+  <p class="lead">The test has three scenarios with 24 items, written for this project with indirect links on purpose. It shows what following links adds. It doesn’t measure accuracy on real company documents.</p>
+  <div class="dots" id="dots12"></div>
+  <div class="nasa">
+    <div><h3>Then a real document</h3>
+      <p>NASA corrected three chapters of its public cable and wiring standard, NASA-STD-8739.4A. This was a test of where the method breaks.</p>
+      <p>CalibGraph pointed to two of the three. It missed one because the only reference the script could read there led somewhere else. No link, no result.</p>
+      <p>It also listed seven chapters that NASA didn’t change. One small document can’t prove accuracy.</p></div>
+    <div class="dots" id="dots3"></div>
+  </div>
+</section>
+
+<section class="band" id="engineering">
+  <h2>How it works</h2>
+  <ol class="flow">
+    <li><b>Read the links</b><span>From Atlassian’s Teamwork Graph first, then from the pages themselves. Up to 100 pages in 15 seconds.</span></li>
+    <li><b>Turn them around</b><span>Documents link up to what they depend on. The app needs the opposite: what depends on this spec?</span></li>
+    <li><b>Search outward</b><span>Breadth-first from the spec, up to four links away. Loops are handled, and pages that link to everything are not followed.</span></li>
+    <li><b>Apply fixed rules</b><span>Which revision does the page name? Is the old value still there, even in another unit?</span></li>
+    <li><b>A person decides</b><span>Each decision is tied to one revision, so the next change opens the question again.</span></li>
+  </ol>
+
+  <h2>Design choices, and why</h2>
+  <dl class="why">
+    <div><dt>AI never sets a status</dt><dd>A release check has to give the same answer twice and show why. AI only offers a second opinion or a one-sentence draft, and code checks both before anyone sees them.</dd></div>
+    <div><dt>No graph database</dt><dd>One check covers about 100 pages, so plain JavaScript maps are enough. The timings below show the search is not the slow part.</dd></div>
+    <div><dt>No servers of my own</dt><dd>It runs on Atlassian Forge. On screen, it reads pages as the person using it and hides items they can’t open.</dd></div>
+    <div><dt>Errors block, they don’t pass</dt><dd>If the release check can’t read what it needs, it says so and stops the release.</dd></div>
+  </dl>
+
+  <h2>The bug that took three fixes</h2>
+  <p class="lead">Does a page follow revision C of the spec, or is “Rev C” its own version number? A wrong “Verified” is the worst mistake this app can make. Here is what each version of the rules said about three sentences:</p>
+  <table class="hist">
+    <thead><tr><th>Text on the page</th><th>Before</th><th>Fix 1</th><th>Fix 2</th><th>Fix 3</th></tr></thead>
+    <tbody>
+      <tr><th>Based on BMS-402<br>This SOP: Rev C</th><td data-l="Before" class="bad">Verified</td><td data-l="Fix 1">Not confirmed</td><td data-l="Fix 2">Not confirmed</td><td data-l="Fix 3">Not confirmed</td></tr>
+      <tr><th>This SOP Rev C follows BMS-402.</th><td data-l="Before" class="bad">Verified</td><td data-l="Fix 1" class="bad">Verified</td><td data-l="Fix 2">Not confirmed</td><td data-l="Fix 3">Not confirmed</td></tr>
+      <tr><th>Uses Rev B of the BMS-402 spec. Limits follow BMS-402 Rev C.</th><td data-l="Before">Manual check</td><td data-l="Fix 1">Manual check</td><td data-l="Fix 2" class="bad">Verified</td><td data-l="Fix 3">Manual check</td></tr>
+    </tbody>
+  </table>
+  <p>Red marks a wrong answer. The second fix made the rule stricter, and that created a new false all-clear. All three sentences are now automated tests.</p>
+  <div class="own">
+    <label for="own">Try to fool it. The spec is BMS-402, and Rev C is current.</label>
+    <input id="own" value="This SOP Rev C follows BMS-402." spellcheck="false" autocomplete="off">
+    <p role="status"><span class="chip" id="ownS"></span> <span id="ownW"></span></p>
+  </div>
+
+  <h2>At larger sizes, fetching pages is the slow part</h2>
+  <div class="two">
+    <table class="perf">
+      <thead><tr><th>Pages</th><th>Links</th><th>Search and rules</th></tr></thead>
+      <tbody><tr><td>100</td><td>189</td><td>0.3 ms</td></tr><tr><td>1,000</td><td>1,969</td><td>2.1 ms</td></tr><tr><td>10,000</td><td>20,111</td><td>11.2 ms</td></tr></tbody>
+    </table>
+    <div><p>The app asks Atlassian for each page’s links, five pages at a time. For 10,000 pages that is 2,000 rounds of requests. To grow, the app should store the links and update them whenever a page changes.</p>
+    <p class="fine">Made-up pages, Apple M5 on mains power, middle result of 10 runs. This leaves out fetching.</p></div>
+  </div>
+
+  <h2>Will it work for your team?</h2>
+  <ul class="limits">
+    <li><b>Your documents need links.</b> CalibGraph traces what your team has linked in Confluence and Jira. It can’t see a dependency that lives in an email or in someone’s head, and it doesn’t block a task it has never checked.</li>
+    <li><b>Your wording needs to be fairly regular.</b> The rules look for patterns such as “BMS-402 Rev C”, in English. Unusual wording can beat them.</li>
+    <li><b>You would be the first engineering team to use it.</b> So far it has run on made-up examples, one NASA standard and live test sites. A safe start is one spec in a test space. It has no servers outside Atlassian.</li>
+    <li><b>You still make the decision.</b> It lists what to check. It is not a safety or compliance certificate.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="band hero" id="contact">
+  <div class="end">
+    <div><h2>Want to know if it fits your Confluence? Tell me how your specs are linked.</h2>
+      <p class="do"><a class="btn solid" href="https://www.linkedin.com/in/xandie985/">Message me on LinkedIn</a><a class="btn" href="https://github.com/xandie985">GitHub</a></p></div>
+    <div><p>I’m Sandeep Kumar Kushwaha. I built CalibGraph for Codegeist 2026, Atlassian’s app-building contest. Claude Code and Google Gemini helped with planning, code, tests and writing.</p>
+      <p><a href="https://devpost.com/software/calibgraph">Contest entry</a> <a href="https://github.com/xandie985/calibgraph">This page’s code</a> <a href="https://github.com/xandie985/calibgraph-legal">Privacy and terms</a></p>
+      <p class="fine">An independent project, not made or endorsed by Atlassian or NASA. Jira, Confluence and Rovo are Atlassian products.</p></div>
+  </div>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
